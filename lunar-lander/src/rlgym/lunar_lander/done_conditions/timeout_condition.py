@@ -18,7 +18,6 @@ class TimeoutCondition(DoneCondition[str, LunarLanderState]):
     def is_done(
         self, agents: List[str], state: LunarLanderState, shared_info: Dict[str, Any]
     ) -> Dict[str, bool]:
-        print(self.ticks_until_truncation)
         self.ticks_until_truncation += 1
         return {agent: self.ticks_until_truncation > self.max_time for agent in agents}
 

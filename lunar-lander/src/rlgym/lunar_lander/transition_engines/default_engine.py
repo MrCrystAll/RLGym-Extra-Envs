@@ -45,7 +45,6 @@ class _ContactDetector(b2ContactListener):
             s.game_over = True
         for i in range(2):
             if s.legs[i] in (contact.fixtureA.body, contact.fixtureB.body):
-                print(f"Contact {i}")
                 s.legs[i].ground_contact = True
 
     def EndContact(self, contact) -> None:
