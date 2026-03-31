@@ -31,5 +31,5 @@ class LateralEnginePunishment(RewardFunction[str, LunarLanderState, float]):
         is_truncated: Dict[str, bool],
         shared_info: Dict[str, Any],
     ) -> Dict[str, float]:
-
-        return {agent: self.punishment for agent in agents}
+        _s_power = shared_info.get("s_power", 0)
+        return {agent: self.punishment * _s_power for agent in agents}

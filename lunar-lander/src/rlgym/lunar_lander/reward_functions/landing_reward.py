@@ -42,6 +42,7 @@ class LandingReward(RewardFunction[str, LunarLanderState, float]):
         )
 
         for agent in agents:
+            rewards[agent] = 0
             if state.game_over or abs(pos_x) >= 1.0:
                 rewards[agent] = -self.reward
             elif not state.lander.awake:

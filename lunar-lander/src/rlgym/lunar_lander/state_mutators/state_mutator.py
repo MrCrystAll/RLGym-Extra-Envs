@@ -22,21 +22,19 @@ class InitialBumpMutator(StateMutator[LunarLanderState]):
 
 
 class WindMutator(StateMutator[LunarLanderState]):
-    def __init__(self, seed: int = 123, wind_max_speed: float = 15) -> None:
-        self.rng = np.random.RandomState(seed)
-        self.wind_max_speed = wind_max_speed
+    def __init__(self, wind_speed: float = 15) -> None:
+        self.wind_speed = wind_speed
 
     def apply(self, state: LunarLanderState, shared_info: Dict[str, Any]) -> None:
-        state.config.wind_power = self.rng.uniform(0, self.wind_max_speed)
+        state.config.wind_power = self.wind_speed
 
 
 class TurbulenceMutator(StateMutator[LunarLanderState]):
-    def __init__(self, seed: int = 123, max_perturbation: float = 1.5) -> None:
-        self.max_perturbation = max_perturbation
-        self.rng = np.random.RandomState(seed)
+    def __init__(self, perturbation: float = 1.5) -> None:
+        self.perturbation = perturbation
 
     def apply(self, state: LunarLanderState, shared_info: Dict[str, Any]) -> None:
-        state.config.turbulence_power = self.rng.uniform(0, self.max_perturbation)
+        state.config.turbulence_power = self.perturbation
 
 
 class GravityMutator(StateMutator[LunarLanderState]):

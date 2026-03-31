@@ -1,3 +1,5 @@
+from typing import Any, Dict
+
 import numpy as np
 from rlgym.api import RLGym
 
@@ -35,7 +37,9 @@ class LunarLander(
         wind_power: float = 15,
         turbulence_power: float = 1.5,
         seed: int = 123,
+        gymnasium_step: bool = True,
     ):
+        self.continuous = continuous
         action_parser = ContinuousAction() if continuous else DiscreteAction()
 
         super().__init__(
@@ -51,3 +55,17 @@ class LunarLander(
             None,
             PygameRenderer(),
         )
+        self.gymnasium_step = gymnasium_step
+
+    def reset(self) -> Dict[str, np.ndarray[tuple[Any, ...], np.dtype[Any]]]:
+        _obs = super().reset()
+
+        if self.gymnasium_step:
+            _obs, _, _, _ = self.step(
+                {
+                    agent: np.asarray([0, 0] if self.continuous else [0])
+                    for agent in self.agents
+                }
+            )
+
+        return _obs

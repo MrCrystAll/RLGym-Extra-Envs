@@ -67,6 +67,9 @@ class DefaultReward(RewardFunction[str, LunarLanderState, float]):
         _lateral_engine = self.lateral_engine.get_rewards(
             agents, state, is_terminated, is_truncated, shared_info
         )
+        _landing = self.landing.get_rewards(
+            agents, state, is_terminated, is_truncated, shared_info
+        )
 
         _rewards = {}
 
@@ -86,6 +89,7 @@ class DefaultReward(RewardFunction[str, LunarLanderState, float]):
 
             reward += _main_engine[agent]  # Main engine is negative
             reward += _lateral_engine[agent]  # Lateral engine is negative
+            reward += _landing[agent]
 
             _rewards[agent] = reward
 

@@ -5,10 +5,10 @@ import numpy as np
 from rlgym.api import RewardFunction
 
 from rlgym.lunar_lander.api.common_values import (
-    LEG_DOWN,
     SCALE,
     VIEWPORT_H,
     VIEWPORT_W,
+    TICKS_PER_SECOND,
 )
 from rlgym.lunar_lander.api.state import LunarLanderState
 
@@ -39,10 +39,8 @@ class SpeedToLandingPadPunishment(RewardFunction[str, LunarLanderState, float]):
 
         vel = state.lander.linearVelocity
 
-        vel_x = (vel.x - VIEWPORT_W / SCALE / 2) / (VIEWPORT_W / SCALE / 2)
-        vel_y = (vel.y - (state.helipad_y + LEG_DOWN / SCALE)) / (
-            VIEWPORT_H / SCALE / 2
-        )
+        vel_x = vel.x * (VIEWPORT_W / SCALE / 2) / TICKS_PER_SECOND
+        vel_y = vel.y * (VIEWPORT_H / SCALE / 2) / TICKS_PER_SECOND
 
         return {
             agent: -float(np.linalg.norm(np.asarray([vel_x, vel_y])))

@@ -319,8 +319,8 @@ class DefaultEngine(TransitionEngine[str, LunarLanderState, np.ndarray]):
         self.state.world.Step(1.0 / TICKS_PER_SECOND, 6 * 30, 2 * 30)
 
         # Store engine powers for reward function
-        shared_info["m_power"] = m_power
-        shared_info["s_power"] = s_power
+        shared_info["m_power"] = float(m_power)
+        shared_info["s_power"] = float(s_power)
 
         return self.state
 

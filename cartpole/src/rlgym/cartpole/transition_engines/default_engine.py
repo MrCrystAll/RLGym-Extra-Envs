@@ -19,7 +19,7 @@ class DefaultEngine(TransitionEngine[str, CartPoleState, int]):
         self.tau = 0.02  # seconds between state updates
         self.kinematics_integrator = "euler"
         self.theta_threshold_radians = 12 * 2 * math.pi / 360
-        self.x_threshold = 20.4
+        self.x_threshold = 2.4
         self._config = {
             self.CONFIG_KEY_GRAVITY: self.gravity,
             self.CONFIG_KEY_FORCE_MAGNITUDE: self.force_mag,

@@ -1,6 +1,3 @@
-import random
-import time
-
 from rlgym.cartpole import CartPole
 
 if __name__ == "__main__":
