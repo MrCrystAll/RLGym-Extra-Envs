@@ -20,31 +20,35 @@ class DefaultEngine(TransitionEngine[str, CartPoleState, int]):
         self.kinematics_integrator = "euler"
         self.theta_threshold_radians = 12 * 2 * math.pi / 360
         self.x_threshold = 2.4
-        self._config = {
+
+    @property
+    def config(self) -> Dict[str, Any]:
+        """The values the engine currently uses. This is a copy: assign a dict to
+        `config` to change them, the keys left out keep their value.
+
+        The thresholds are part of the state, so a new one applies from the next reset.
+        """
+        return {
             self.CONFIG_KEY_GRAVITY: self.gravity,
             self.CONFIG_KEY_FORCE_MAGNITUDE: self.force_mag,
             self.CONFIG_KEY_TAU: self.tau,
-            self.CONFIG_KEY_KINEMATICS: "euler",
+            self.CONFIG_KEY_KINEMATICS: self.kinematics_integrator,
             self.CONFIG_THETA_THRESHOLD: self.theta_threshold_radians,
             self.CONFIG_X_THRESHOLD: self.x_threshold,
         }
 
-    @property
-    def config(self) -> Dict[str, Any]:
-        return self._config
-
     @config.setter
     def config(self, value: Dict[str, Any]):
-        for key in [
-            self.CONFIG_KEY_GRAVITY,
-            self.CONFIG_KEY_FORCE_MAGNITUDE,
-            self.CONFIG_KEY_TAU,
-            self.CONFIG_KEY_KINEMATICS,
-            self.CONFIG_X_THRESHOLD,
-            self.CONFIG_THETA_THRESHOLD,
-        ]:
-            if key in value:
-                self._config[key] = value[key]
+        self.gravity = value.get(self.CONFIG_KEY_GRAVITY, self.gravity)
+        self.force_mag = value.get(self.CONFIG_KEY_FORCE_MAGNITUDE, self.force_mag)
+        self.tau = value.get(self.CONFIG_KEY_TAU, self.tau)
+        self.kinematics_integrator = value.get(
+            self.CONFIG_KEY_KINEMATICS, self.kinematics_integrator
+        )
+        self.theta_threshold_radians = value.get(
+            self.CONFIG_THETA_THRESHOLD, self.theta_threshold_radians
+        )
+        self.x_threshold = value.get(self.CONFIG_X_THRESHOLD, self.x_threshold)
 
     @property
     def max_num_agents(self) -> int:
@@ -131,6 +135,7 @@ class DefaultEngine(TransitionEngine[str, CartPoleState, int]):
         self._state.pole.theta = _new_theta
         self._state.pole.theta_dot = desired_state.pole.theta_dot
 
+        self._state.config.x_threshold = self.x_threshold
         self._state.config.theta_threshold = self.theta_threshold_radians
 
         return self._state

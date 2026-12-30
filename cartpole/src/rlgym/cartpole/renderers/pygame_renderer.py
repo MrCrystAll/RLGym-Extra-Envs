@@ -5,10 +5,9 @@ from rlgym.api import Renderer
 try:
     import pygame
     from pygame import gfxdraw
-except ImportError as exc:
-    raise ImportError(
-        'pygame is not installed. Run "pip install rlgym-cartpole[render]" to install it.'
-    ) from exc
+except ImportError:
+    # Only needed to render: the environment itself works without it
+    pygame = None
 
 from rlgym.cartpole.api.state import CartPoleState
 
@@ -20,12 +19,20 @@ class PygameRenderer(Renderer[CartPoleState]):
         self.screen_width = screen_width
         self.screen_height = screen_height
         self.fps_render = fps_render
-        self.surf = pygame.Surface((self.screen_width, self.screen_height))
 
+        self.surf = None
         self.screen = None
         self.clock = None
 
     def render(self, state: CartPoleState, shared_info: Dict[str, Any]) -> Any:
+        if pygame is None:
+            raise ImportError(
+                'pygame is not installed. Run "pip install rlgym-cartpole[render]" to install it.'
+            )
+
+        if self.surf is None:
+            self.surf = pygame.Surface((self.screen_width, self.screen_height))
+
         if self.screen is None:
             pygame.display.init()
             self.screen = pygame.display.set_mode(
