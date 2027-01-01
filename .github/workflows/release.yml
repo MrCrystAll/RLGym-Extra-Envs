@@ -1,0 +1,74 @@
+# Publishes one package to PyPI, at the version in its VERSION file.
+#
+# Started by hand: Actions > Release a package > Run workflow.
+# PyPI trusts this file, in this repo, with the environment named after the package: no password
+# or token is stored. Each package needs its own trusted publisher on pypi.org before its first
+# release: https://pypi.org/manage/account/publishing/
+name: Release a package
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to publish
+        type: choice
+        options: [rlgym-cartpole, rlgym-lunar-lander]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PACKAGE: ${{ inputs.package }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      # The folder is the package's name without "rlgym-".
+      - run: uv build "${PACKAGE#rlgym-}" --out-dir dist
+      - run: uvx twine check --strict dist/*
+      - name: Check that the wheel installs and plays an episode
+        shell: bash
+        run: |
+          uv venv --python 3.12 wheel-env
+          uv pip install --python wheel-env dist/*.whl
+          uv pip show --python wheel-env "$PACKAGE" | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run --no-project --python wheel-env python - <<'EOF'
+          import os
+
+          if os.environ["PACKAGE"] == "rlgym-cartpole":
+              from rlgym.cartpole import CartPole as Env
+          else:
+              from rlgym.lunar_lander import LunarLander as Env
+          env = Env()
+          env.reset()
+          steps, done = 0, False
+          while not done:
+              _, _, terminated, truncated = env.step({agent: 0 for agent in env.agents})
+              steps, done = steps + 1, any([*terminated.values(), *truncated.values()])
+          print(f"Played an episode of {steps} steps")
+          EOF
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  # Separate, so that only this step can identify itself to PyPI, and it runs none of our code.
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: ${{ inputs.package }}
+      url: https://pypi.org/project/${{ inputs.package }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
