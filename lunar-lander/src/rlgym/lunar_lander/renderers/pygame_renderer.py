@@ -3,10 +3,9 @@ from Box2D import b2CircleShape
 try:
     import pygame
     from pygame import gfxdraw
-except ImportError as exc:
-    raise ImportError(
-        'pygame is not installed. Run "pip install rlgym-lunar-lander[render]" to install it.'
-    ) from exc
+except ImportError:
+    # Only needed to render: the environment itself works without it
+    pygame = None
 
 from rlgym.api import Renderer
 
@@ -32,6 +31,11 @@ class PygameRenderer(Renderer[LunarLanderState]):
         self._surf = None
 
     def render(self, state: LunarLanderState, shared_info: dict):
+        if pygame is None:
+            raise ImportError(
+                'pygame is not installed. Run "pip install rlgym-lunar-lander[render]" to install it.'
+            )
+
         if self._screen is None:
             pygame.init()
             pygame.display.init()
