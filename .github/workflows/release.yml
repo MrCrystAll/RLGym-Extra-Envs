@@ -5,6 +5,7 @@
 # or token is stored. Each package needs its own trusted publisher on pypi.org before its first
 # release: https://pypi.org/manage/account/publishing/
 name: Release a package
+run-name: Release ${{ inputs.package }}
 
 on:
   workflow_dispatch:
