@@ -2,18 +2,10 @@ import time
 
 from rlgym.lunar_lander.api.common_values import AGENT_NAME
 from rlgym.lunar_lander.env import LunarLander
-from rlgym_debugger.api.base.interception_wrapper import InterceptionWrapper
-from rlgym_debugger.api.human_player.human_player import HumanPlayer
-
-from rlgym.lunar_lander.api.common_values import AGENT_NAME
-from rlgym.lunar_lander.human_player.keyboard_mapper import KeyboardMapper
 
 
 if __name__ == "__main__":
-    env = InterceptionWrapper(
-        LunarLander(continuous=True),
-        (HumanPlayer(KeyboardMapper(), lambda agents: AGENT_NAME),),
-    )
+    env = LunarLander()
 
     running = True
 
