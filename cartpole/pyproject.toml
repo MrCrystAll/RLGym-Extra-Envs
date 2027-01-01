@@ -20,6 +20,10 @@ classifiers = [
     "Operating System :: OS Independent"
 ]
 
+[project.urls]
+Repository = "https://github.com/MrCrystAll/RLGym-Extra-Envs"
+Changelog = "https://github.com/MrCrystAll/RLGym-Extra-Envs/blob/main/cartpole/CHANGELOG.md"
+
 [tool.setuptools.dynamic]
 version = {file = "VERSION"}
 
